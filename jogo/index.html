@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jardim Mágico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="img/coracao_azul.png">
+</head>
+<body>
+  <header class="topo">
+    <h1>O Jardim Mágico</h1>
+    <p class="subtitulo">Shedlesky explora o mundo</p>
+  </header>
+
+  <main class="layout">
+    <section class="area-mundo" aria-label="Mundo">
+      <div class="viewport" id="viewport">
+        <div class="mundo" id="mundo"></div>
+        <div class="jogador" id="jogador"><img src="img/shed_frente.png" alt="Shedlesky"></div>
+        <div class="camada-flutuante" id="flutuantes"></div>
+      </div>
+
+      <div class="controles">
+        <p class="dica">Ande com <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>. Também dá para clicar no mapa.</p>
+        <div class="dpad" aria-label="Direcional">
+          <button type="button" data-dir="cima" aria-label="Cima">▲</button>
+          <button type="button" data-dir="esquerda" aria-label="Esquerda">◀</button>
+          <button type="button" data-dir="baixo" aria-label="Baixo">▼</button>
+          <button type="button" data-dir="direita" aria-label="Direita">▶</button>
+        </div>
+      </div>
+
+      <div class="paineis-baixo">
+        <div class="painel legenda">
+          <p class="rotulo">Mapa elementos (Main.java)</p>
+          <ul id="legenda"></ul>
+        </div>
+
+        <div class="painel console">
+          <p class="rotulo">System.out</p>
+          <ol id="log" aria-live="polite"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personagen.java: status do jogador -->
+    <aside class="hud">
+      <div class="painel heroi">
+        <img class="retrato" src="img/shedlesky.png" alt="">
+        <div class="heroi-info">
+          <p class="rotulo">Personagen</p>
+          <p class="nome" id="nomeJogador">Shedlesky</p>
+          <p class="posicao">X <span id="posX">0</span> · Y <span id="posY">0</span></p>
+        </div>
+      </div>
+
+      <div class="painel stats">
+        <div class="stat">
+          <span class="rotulo"><img src="img/coracao_fogo.png" alt="">Vida</span>
+          <div class="barra" id="barraVida" role="meter" aria-label="Vida" aria-valuemin="0" aria-valuemax="100"></div>
+          <span class="valor" id="vida">100</span>
+        </div>
+        <div class="stat">
+          <span class="rotulo"><img src="img/moeda.png" alt="">Moedas</span>
+          <span class="valor" id="moedas">0</span>
+        </div>
+        <div class="stat">
+          <span class="rotulo"><span class="icone-xp">XP</span>XP</span>
+          <span class="valor" id="xp">0</span>
+        </div>
+        <div class="stat">
+          <span class="rotulo"><img id="iconeArma" src="" alt="">Arma</span>
+          <span class="valor" id="arma">Não</span>
+        </div>
+      </div>
+
+      <div class="painel mapa-mini">
+        <p class="rotulo">Mapa explorado <span id="explorados">0</span></p>
+        <canvas id="minimapa" width="150" height="150" aria-label="Mini mapa"></canvas>
+      </div>
+    </aside>
+  </main>
+
+  <div class="overlay" id="telaInicio">
+    <div class="caixa">
+      <img class="retrato-grande" src="img/shedlesky.png" alt="">
+      <h2>O jardim mágico não tem fim</h2>
+      <p class="texto">Leve o Shedlesky pelo mundo, junte moedas, comida e corações. Uma espada defende um ataque do Gaspar ou do Gato preto. Quanto mais longe, mais coisa para achar.</p>
+      <button class="botao" id="btnComecar">Explorar</button>
+    </div>
+  </div>
+
+  <!-- Loja da Gabi: abre ao encontrar a Gabi no mapa -->
+  <div class="overlay escondido" id="telaLoja" role="dialog" aria-modal="true" aria-labelledby="lojaTitulo">
+    <div class="caixa loja">
+      <div class="loja-topo">
+        <img class="loja-gabi" src="img/gabi.png" alt="">
+        <div>
+          <h2 id="lojaTitulo">Loja da Gabi</h2>
+          <p class="loja-fala" id="lojaFala">Oi, Shedlesky! Quer levar alguma coisa?</p>
+        </div>
+      </div>
+      <p class="loja-carteira"><img src="img/moeda.png" alt="">Suas moedas: <b id="lojaMoedas">0</b></p>
+      <ul class="produtos" id="produtos"></ul>
+      <button class="botao botao-sair" id="btnSairLoja">Sair da loja</button>
+      <p class="loja-dica">Teclas <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> compram, <kbd>Esc</kbd> sai.</p>
+    </div>
+  </div>
+
+  <div class="overlay escondido" id="telaFim">
+    <div class="caixa">
+      <div class="barra-fim" role="img" aria-label="Os três corações de vida se apagaram"></div>
+      <h2>Fim de jogo</h2>
+      <p class="texto" id="fimTexto"></p>
+      <div class="resumo" id="fimResumo"></div>
+      <p class="recorde" id="recorde"></p>
+      <button class="botao" id="btnDeNovo">Explorar um mundo novo</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

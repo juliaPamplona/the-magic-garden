@@ -206,12 +206,19 @@ img { image-rendering: pixelated; }
 }
 @keyframes respira { 50% { transform: translateY(-3%); } }
 
-/* pulinho ao pegar moeda */
-.jogador.festa img { animation: festa 750ms steps(6); }
+/* coisa boa: pulinho, cresce um pouco e brilha na cor do item (--brilho) */
+.jogador.festa { z-index: 4; }
+.jogador.festa img {
+  animation: festa 1200ms steps(12);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0 3px var(--brilho, #ffd61f)) drop-shadow(0 0 8px var(--brilho, #ffd61f));
+}
 @keyframes festa {
-  0%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-14%); }
-  60% { transform: translateY(-4%); }
+  0%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(-16%) scale(1.25); }
+  40% { transform: translateY(-4%) scale(1.25); }
+  60% { transform: translateY(-12%) scale(1.25); }
+  80% { transform: translateY(0) scale(1.25); }
 }
 
 .jogador.bate { animation: bate 180ms steps(3); }
@@ -227,7 +234,7 @@ img { image-rendering: pixelated; }
   75% { transform: translate(-3px, 3px); }
 }
 
-/* números que sobem */
+/* números que sobem: nascem acima da cabeça, sem cobrir o Shedlesky */
 .camada-flutuante {
   position: absolute;
   left: calc(var(--tile) * 7);
@@ -240,7 +247,7 @@ img { image-rendering: pixelated; }
 .flutuante {
   position: absolute;
   left: 50%;
-  top: 0;
+  bottom: calc(var(--tile) * 1.9);
   white-space: nowrap;
   font-family: var(--fonte-titulo);
   font-size: 11px;
@@ -253,7 +260,7 @@ img { image-rendering: pixelated; }
 .flutuante.xp { color: var(--roxo); }
 @keyframes sobe {
   from { transform: translate(-50%, 0); opacity: 1; }
-  to { transform: translate(-50%, -150%); opacity: 0; }
+  to { transform: translate(-50%, -220%); opacity: 0; }
 }
 
 /* ---------- Controles ---------- */

@@ -654,6 +654,7 @@ function encontro(criatura) {
   if (resultado === "Defendeu!") {
     escrever(`${inimigo.nome} atacou. Defendeu! +${inimigo.dano * 0.5} XP. A espada quebrou.`, "bom");
     flutuar(`+${inimigo.dano * 0.5} XP`, "xp");
+    comemorar(COR_FESTA.defesa);
     mundo.criaturas.splice(mundo.criaturas.indexOf(criatura), 1);
   } else {
     escrever(`${inimigo.nome} atacou. Perdeu ${inimigo.dano} de vida.`, "ruim");
@@ -689,10 +690,10 @@ function poseParada() {
   return pose.lado ? POSES.lado[pose.lado] : POSES.frente;
 }
 
-// vira para a direção do movimento: direita/esquerda de lado, descendo de frente
+// vira para a direção do movimento: direita/esquerda de lado, para cima ou para baixo de frente
 function virar(dx, dy) {
   if (dx) pose.lado = dx > 0 ? "dir" : "esq";
-  else if (dy > 0) pose.lado = null;
+  else if (dy) pose.lado = null;
   if (!pose.comemorando) mostrarPose(poseParada());
 }
 
@@ -716,17 +717,24 @@ function animarPasso() {
   }, 2500);
 }
 
-// pegou moeda: carinha feliz com coraçõezinhos
-function comemorar() {
+// cor do brilho de cada coisa boa
+const COR_FESTA = {
+  Dindin: "#ffd61f", Comida: "#c8ff8a", "Saúde": "#ff9ecf",
+  Arma: "#dfe9ff", Especiais: "#2a8fe0", defesa: "#b48cff",
+};
+
+// coisa boa: carinha feliz com coraçõezinhos, pulinho e brilho colorido
+function comemorar(cor = COR_FESTA.Dindin) {
   clearTimeout(pose.tFesta);
   clearTimeout(pose.tAssenta);
   pose.comemorando = true;
+  el.jogador.style.setProperty("--brilho", cor);
   mostrarPose(POSES.moeda);
   el.jogador.classList.remove("festa"); void el.jogador.offsetWidth; el.jogador.classList.add("festa");
   pose.tFesta = setTimeout(() => {
     pose.comemorando = false;
     mostrarPose(poseParada());
-  }, 750);
+  }, 1200);
 }
 
 function resetarPose() {
@@ -748,7 +756,7 @@ function pegarItem(x, y) {
     mundo.revelar(x, y, 11);
     escrever("O coração azul brilhou e revelou o caminho.", "info");
   }
-  if (tipo === "Dindin") comemorar();
+  comemorar(COR_FESTA[tipo]);
   mundo.removerItem(x, y);
   ultimaMsg = "";
 }
@@ -848,9 +856,13 @@ function abrirLoja() {
   ultimaMsg = "";
 }
 
+let compraFeita = null; // o que foi comprado nesta visita à loja
 function fecharLoja() {
   lojaAberta = false;
   $("telaLoja").classList.add("escondido");
+  // sai da loja feliz com a compra
+  if (compraFeita && player.estavivo) comemorar(COR_FESTA[compraFeita]);
+  compraFeita = null;
 }
 
 function comprar(i) {
@@ -862,6 +874,7 @@ function comprar(i) {
   escrever(`Comprou ${info.nome} por ${produto.preco} moedas: ${info.efeito}.`, "bom");
   flutuar(info.efeito, "cura");
   $("lojaFala").textContent = `Boa escolha! ${info.nome} é seu.`;
+  compraFeita = produto.tipo;
   atualizarHud();
   desenharLoja();
 }
